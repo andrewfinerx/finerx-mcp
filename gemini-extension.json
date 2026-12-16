@@ -1,0 +1,10 @@
+{
+  "name": "finerx",
+  "version": "2.3.1",
+  "description": "MCP server for FineRx: observed US prescription prices by pharmacy with dates, the free discount card, US equivalents of foreign-brand medicines, 12 languages.",
+  "mcpServers": {
+    "finerx": {
+      "httpUrl": "https://www.finerxfinder.com/mcp"
+    }
+  }
+}
