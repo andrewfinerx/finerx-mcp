@@ -124,9 +124,6 @@ export const FALLBACK_LABELS: Labels = {
   packagesTitle: "Strengths and pack sizes with a card price",
   moreStrengths: "+ {n} more strengths — name the one you take",
   chainsPriced: "{n} chains",
-  compareLine: "Against {price}: {below} of {n} chains were seen below it",
-  compareNote: "A card price replaces insurance for that fill: it is not added to a copay and may not count toward a deductible.",
-  belowAmount: "below {price}",
   basketSum: "A sum adds up observed card prices. It is not a quote: the pharmacy sets the final price.",
   // --- MCP 2.2.1: the Member / Cardholder ID = the patient's 10-digit phone ---
   // (counters ask for it; the card has no member number) — the site's own words

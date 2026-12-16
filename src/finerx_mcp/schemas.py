@@ -144,17 +144,6 @@ class PriceWithoutStore(_M):
     price: Price
 
 
-class CompareTo(_M):
-    """An amount the person named (a copay, what they pay now, a target) and how
-    many of the chains with a card price were seen below it."""
-
-    amount: float
-    below: int
-    of: int
-    observedFrom: date
-    observedTo: date
-
-
 class PricesData(_M):
     drug: DrugRef
     package: PackageRef
@@ -165,7 +154,6 @@ class PricesData(_M):
     moreCount: int = 0
     needsZip: bool
     coverage: Coverage
-    compareTo: CompareTo | None = None
 
 
 class Store(_M):

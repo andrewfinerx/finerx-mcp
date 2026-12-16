@@ -45,9 +45,6 @@ API's authentication and rate limits, so it adds zero extra attack surface.
 - **`compare_basket(drugs, zip?)`** — several medicines at once: one row per
   pharmacy chain with the sum of its card prices, only where every priced
   medicine was seen there. A sum adds observed prices; it is not a quote.
-- **`compare_to` on `compare_prices`** — an amount the person named (a copay,
-  what they pay now, a price they want to hear about): the answer counts the
-  chains seen below it. A card price replaces insurance for that fill.
 - **`get_transfer_steps(chain?, drug?, zip?)`** — how to move a prescription to
   the chain the person picked: fixed steps, the chain's dated card price, its
   nearest stores.
@@ -57,6 +54,19 @@ API's authentication and rate limits, so it adds zero extra attack surface.
   prices), and the card view carries a **QR** of the card page for a person at
   a computer.
 - New views use the template `ui://finerx/v2.2/app.html`.
+
+## What changed in 2.3.1
+
+Live on `/mcp`, PyPI and the registry from 2026-12-16.
+
+- **No amount from the person.** `compare_prices` and the card's `ui_prices`
+  no longer take `compare_to`, and the prices card no longer shows a line
+  against an amount. FineRx takes what names a package and a place — the
+  medicine, strength, form, pack size, a ZIP — and nothing about what a person
+  pays elsewhere. If someone mentions such a price, the assistant compares it
+  with the dated card prices itself, in the conversation.
+- The tool set is otherwise unchanged: 14 tools for the model, 5 called by the
+  card.
 
 ## What changed in 2.3.0
 
@@ -132,7 +142,7 @@ change: `quantity` takes an amount, and the app-only tools take
 
 | Tool | What it does |
 |------|--------------|
-| `compare_prices(drug, strength?, form?, quantity?, zip?, ndc?, locale?, compare_to?)` | Card price of one package at each pharmacy chain, with dates; nearest store of each chain; chains priced but without a store nearby; the card. Place: `zip`, else the host's approximate location (ChatGPT), else national |
+| `compare_prices(drug, strength?, form?, quantity?, zip?, ndc?, locale?)` | Card price of one package at each pharmacy chain, with dates; nearest store of each chain; chains priced but without a store nearby; the card. Place: `zip`, else the host's approximate location (ChatGPT), else national |
 | `find_nearby_pharmacies(zip?, family?, drug?, strength?, form?, quantity?)` | Stores within 30 miles per chain family; with `drug`, each with its chain's dated card price |
 | `get_savings_card(locale?, channel?, drug?)` | The free card: codes, how to use it, what to say at the counter, links — plus a PNG for hosts that draw no UI |
 | `email_savings_card(email, consent, locale?)` | Email the card to an address the person gave, after they said yes |
@@ -157,7 +167,7 @@ another country; no medical advice), the resources `finerx://card`,
 `price_and_card(drug)`, `prescription_help(drug?)` and
 `us_equivalent(brand, country?)`.
 
-## US equivalents (the thing nobody else does)
+## US equivalents of foreign brands
 
 An immigrant does not search "atorvastatin" — they search Но-шпа, Nurofen,
 Dolo-Neurobion, 999 Ganmaoling. FineRx holds a reviewed corpus mapping those

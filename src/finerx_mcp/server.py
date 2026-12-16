@@ -100,8 +100,8 @@ INSTRUCTIONS = """FineRx shows what US pharmacy chains were seen charging with t
 
 Which tool:
 - "How much is X / near me / in 10001": compare_prices(drug, strength?, form?, quantity?, zip?). quantity is a count ("90 tablets", "4 pens") or what is dispensed by volume or weight ("30 g", "10 mL", 2.5 for 2.5 mL) — pass it as the person said it. Pass zip only when the person named a ZIP or a place you can map to one; otherwise leave it out (the host's approximate location or a national answer is used). The card price is set per chain (Walmart: per state), so the choice is the chain, not the address.
-- The person named an amount — a copay, what they pay now, or a price they want to be told about: pass it as compare_to on compare_prices; the answer counts the chains seen below it. A card price replaces insurance for that fill; it is not added to a copay. FineRx sends no alerts: to watch a price, re-run the same call later (on a schedule, if you can set one) and speak up only when a chain is below the amount.
-- Several medicines at once ("all my prescriptions", "which pharmacy for the whole list"): compare_basket(drugs, zip?) — one row per chain with the sum of its card prices, only where every medicine was seen with a price. A sum is an addition of observed prices, not a quote.
+- The person mentions a price they already pay or want: no FineRx tool takes that amount — keep it in the conversation and compare it yourself with the dated card prices in the answer; if theirs is lower, say so first and do not argue for the card. FineRx sends no alerts: to watch a price, re-run the same call later and compare again.
+- Several medicines at once ("what do these cost together", "which pharmacy for the whole list"): compare_basket(drugs, zip?) — one row per chain with the sum of its card prices, only where every medicine was seen with a price. A sum is an addition of observed prices, not a quote.
 - Pharmacies near a ZIP: find_nearby_pharmacies. Strengths and pack sizes of a drug: get_drug. A name to a slug: search_drugs — not needed before a price: the price tools take a name as typed, with its strength and pack size.
 - The person wants to look a medicine up themselves, or asks to open FineRx: open_price_finder(query?) — the search opens inside the card.
 - The card: get_savings_card. To email it, ask for the address and an explicit yes first, then call email_savings_card.
@@ -502,7 +502,6 @@ async def _prices_answer(
     channel: str,
     legacy: dict | None = None,
     where: str | None = None,
-    compare_to: Any = None,
 ) -> CallToolResult:
     """The whole "how much is X near me" answer: one ``POST /prices/near``, the
     options for the chips, the card with the price that answer found.
@@ -564,9 +563,6 @@ async def _prices_answer(
     )
     data, all_rows = views.prices_data(near, options)
     text = views.prices_text(near, restricted=restricted, locale=locale, asked=pack.asked, options=options)
-    if against := views.compare_to(near, compare_to):
-        data["compareTo"] = against
-        text += "\n" + views.compare_to_text(against, locale)
     notice = None
     if zip_bad:
         # No place was sent, so the API answered nationally with needsZip.
@@ -718,7 +714,6 @@ async def compare_prices(
     ndc: str | None = None,
     locale: str | None = None,
     channel: str | None = None,
-    compare_to: float | None = None,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """Price of one medicine with the free FineRx card at US pharmacy chains, near a place.
@@ -733,9 +728,6 @@ async def compare_prices(
     5-digit US ZIP — pass it only when the person gave one; without it the host's
     approximate location is used when there is one, else the answer is national
     and asks for a ZIP. ``ndc`` (+ ``quantity``) is accepted for older callers.
-    ``compare_to`` is a dollar amount the person named for THIS package — their
-    insurance copay, what they pay now, or a price they want to hear about —
-    and the answer then says how many chains were seen below it.
 
     Returns the package, every chain's card price with its observation date
     (Walmart per state), the nearest store of each chain with a store nearby,
@@ -776,7 +768,6 @@ async def compare_prices(
         locale=loc,
         channel=chan,
         legacy=legacy,
-        compare_to=compare_to,
     )
 
 
@@ -795,7 +786,6 @@ async def ui_prices(
     zip: str | None = None,
     where: str | None = None,
     locale: str | None = None,
-    compare_to: float | None = None,
     ctx: Context | None = None,
 ) -> CallToolResult:
     """Card prices for another dose, quantity or place — called by the FineRx card itself.
@@ -816,7 +806,6 @@ async def ui_prices(
         where=where,
         locale=loc,
         channel=hosts.default_channel(ctx),
-        compare_to=compare_to,
     )
 
 

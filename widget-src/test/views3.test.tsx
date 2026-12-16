@@ -119,46 +119,14 @@ describe("basket view", () => {
   });
 });
 
-describe("prices view: an amount the person named", () => {
-  function withAmount(amount: number): ToolResultLike {
-    const result = fixture("prices-exact");
-    const data = (result.structuredContent as any).data;
-    const priced = data.rows.filter((r: any) => r.price);
-    data.compareTo = {
-      amount,
-      below: priced.filter((r: any) => r.price.amount < amount).length,
-      of: priced.length,
-      observedFrom: "2026-09-20",
-      observedTo: "2026-09-21",
-    };
-    return result;
-  }
-
-  it("says how many chains were seen below it, with the insurance sentence, and marks those rows", async () => {
-    const result = withAmount(6);
-    const data = (result.structuredContent as any).data;
-    await renderWith(result);
-    const box = screen.getByTestId("compare-to");
-    expect(box.textContent).toContain(`Against $6.00: ${data.compareTo.below} of ${data.compareTo.of} chains were seen below it`);
-    expect(box.textContent).toContain("it is not added to a copay");
-    const marked = [...screen.getByTestId("price-rows").querySelectorAll("li")].filter((li) => /below \$6\.00/.test(li.textContent || ""));
-    expect(marked.length).toBe(data.compareTo.below);
-    expect(marked.length).toBeGreaterThan(0);
-  });
-
-  it("is absent without an amount", async () => {
-    await renderWith(fixture("prices-exact"));
-    expect(screen.queryByTestId("compare-to")).toBeNull();
-    expect(screen.getByTestId("price-rows").textContent).not.toMatch(/below \$/);
-  });
-
-  it("a pick inside the card keeps the amount", async () => {
-    const { bridge } = await renderWith(withAmount(6), mockBridge({ reply }));
+describe("prices view: no amount from the person", () => {
+  it("a pick inside the card sends no amount the person named (finerx-mcp 2.3.1)", async () => {
+    const { bridge } = await renderWith(fixture("prices-exact"), mockBridge({ reply }));
     const chip = [...document.querySelectorAll("button.chip")].find((b) => b.getAttribute("aria-pressed") === "false") as HTMLButtonElement;
     fireEvent.click(chip);
     await flush();
     expect(bridge.callTool.mock.calls[0][0]).toBe("ui_prices");
-    expect(bridge.callTool.mock.calls[0][1].compare_to).toBe(6);
+    expect(bridge.callTool.mock.calls[0][1]).not.toHaveProperty("compare_to");
   });
 });
 

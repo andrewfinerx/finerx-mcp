@@ -358,57 +358,6 @@ def packages_data(drug: dict, default_package: dict | None, options: dict | None
     }
 
 
-# --- an amount the person named (a copay, what they pay now, a target) ------------
-
-COMPARE_MAX = 100_000.0
-
-
-def compare_to(near: dict, amount: Any) -> dict | None:
-    """How many chains were seen with a card price BELOW the amount the person
-    named for this package — a count of observed prices, with the span of their
-    dates; no difference is computed and nothing is promised. None when the
-    amount is not a usable number or no chain has a price."""
-    try:
-        value = round(float(amount), 2)
-    except (TypeError, ValueError):
-        return None
-    if isinstance(amount, bool) or not (0 < value <= COMPARE_MAX):
-        return None
-    prices = [
-        p
-        for p in (dated_price(c.get("price")) for c in (near.get("chains") or []) + (near.get("pricesWithoutStores") or []))
-        if p
-    ]
-    if not prices:
-        return None
-    dates = [p["observedAt"] for p in prices]
-    return {
-        "amount": value,
-        "below": sum(1 for p in prices if p["amount"] < value),
-        "of": len(prices),
-        "observedFrom": min(dates),
-        "observedTo": max(dates),
-    }
-
-
-def compare_to_text(against: dict, locale: str = "en") -> str:
-    lo, hi = against["observedFrom"], against["observedTo"]
-    dates = lo if lo == hi else tr(locale, "basketDates", lo=lo, hi=hi)
-    return "\n".join(
-        (
-            tr(
-                locale,
-                "compareTo",
-                amount=money(against["amount"]),
-                below=against["below"],
-                of=against["of"],
-                dates=dates,
-            ),
-            tr(locale, "compareToNote"),
-        )
-    )
-
-
 # --- pharmacies -------------------------------------------------------------------
 
 

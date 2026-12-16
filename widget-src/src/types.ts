@@ -108,7 +108,6 @@ export interface PricesData {
   needsZip?: boolean;
   coverage?: Coverage;
   /** An amount the person named and how many chains were seen below it. */
-  compareTo?: { amount: number; below: number; of: number; observedFrom?: string; observedTo?: string } | null;
 }
 
 export interface Store {
